@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인덕터 설계 허브</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="#" aria-label="인덕터 설계 허브 처음으로">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/>
+          <path d="M16 2v6M16 24v6M2 16h6M24 16h6M6 6l4 4M22 22l4 4M26 6l-4 4M10 22l-4 4" stroke="var(--copper)" stroke-width="2"/>
+        </svg>
+        <span>인덕터 설계 허브</span>
+      </a>
+      <nav aria-label="섹션">
+        <a href="#process">설계 프로세스</a>
+        <a href="#calc">계산기</a>
+        <a href="#review">설계 검토</a>
+        <a href="#refs">표준</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: 토로이드 코어 + 인덕턴스 즉시 계산 -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">설계 자료, 계산, 검토를 한 화면에서.</h1>
+        <p class="lede">회사 저장소가 연결되기 전까지는 빈 칸으로 두고, 주소가 생기면 <code>config/links.js</code>에 붙여 넣거나 화면에서 바로 추가하세요.</p>
+
+        <form class="quick" id="quick" aria-label="턴 수로 인덕턴스 계산">
+          <label>
+            <span>턴 수 N</span>
+            <input type="number" id="q-n" value="24" min="1" max="400" step="1" inputmode="numeric">
+          </label>
+          <label>
+            <span>A<sub>L</sub> (nH/N²)</span>
+            <input type="number" id="q-al" value="250" min="1" step="any" inputmode="decimal">
+          </label>
+          <output id="q-out" for="q-n q-al" aria-live="polite">
+            <span class="q-val">144</span><span class="q-unit">µH</span>
+          </output>
+        </form>
+        <p class="formula">L = A<sub>L</sub> · N²</p>
+      </div>
+
+      <figure class="toroid" aria-hidden="true">
+        <svg id="toroid" viewBox="-120 -120 240 240"></svg>
+      </figure>
+    </section>
+
+    <!-- 설계 프로세스 + 저장소 링크 -->
+    <section id="process" class="band" aria-labelledby="process-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="process-title">설계 프로세스와 저장소</h2>
+          <p>단계마다 자료가 있는 위치를 연결해 두는 곳입니다. <span class="pending-dot"></span> 표시는 아직 주소가 없는 칸입니다.</p>
+        </div>
+        <ol class="stages" id="stages"></ol>
+
+        <div class="shared">
+          <h3>자주 여는 곳</h3>
+          <ul class="link-list" id="shared"></ul>
+        </div>
+
+        <div class="cfg-actions">
+          <button type="button" class="btn ghost" id="export">설정 내보내기</button>
+          <label class="btn ghost file">
+            설정 가져오기
+            <input type="file" id="import" accept="application/json">
+          </label>
+          <button type="button" class="btn ghost" id="reset">화면에서 추가한 링크 지우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 계산기 -->
+    <section id="calc" class="wrap" aria-labelledby="calc-title">
+      <div class="section-head">
+        <h2 id="calc-title">설계 계산기</h2>
+        <p>초기 검토용 근사식입니다. 최종 값은 실측과 해석으로 확인하세요.</p>
+      </div>
+
+      <div class="calc-grid">
+        <form class="calc" data-calc="turns">
+          <h3>필요 턴 수</h3>
+          <p class="eq">N = √(L / A<sub>L</sub>)</p>
+          <label><span>목표 L (µH)</span><input name="L" type="number" value="10" step="any"></label>
+          <label><span>A<sub>L</sub> (nH/N²)</span><input name="AL" type="number" value="100" step="any"></label>
+          <output></output>
+        </form>
+
+        <form class="calc" data-calc="flux">
+          <h3>최대 자속밀도</h3>
+          <p class="eq">B<sub>pk</sub> = L · I<sub>pk</sub> / (N · A<sub>e</sub>)</p>
+          <label><span>L (µH)</span><input name="L" type="number" value="10" step="any"></label>
+          <label><span>I<sub>pk</sub> (A)</span><input name="I" type="number" value="5" step="any"></label>
+          <label><span>N (턴)</span><input name="N" type="number" value="10" step="any"></label>
+          <label><span>A<sub>e</sub> (mm²)</span><input name="Ae" type="number" value="20" step="any"></label>
+          <label><span>재질 B<sub>sat</sub> (mT)</span><input name="Bsat" type="number" value="390" step="any"></label>
+          <output></output>
+        </form>
+
+        <form class="calc" data-calc="ripple">
+          <h3>벅 컨버터 리플 전류</h3>
+          <p class="eq">ΔI = (V<sub>in</sub> − V<sub>out</sub>) · V<sub>out</sub> / (V<sub>in</sub> · L · f)</p>
+          <label><span>V<sub>in</sub> (V)</span><input name="Vin" type="number" value="12" step="any"></label>
+          <label><span>V<sub>out</sub> (V)</span><input name="Vout" type="number" value="3.3" step="any"></label>
+          <label><span>L (µH)</span><input name="L" type="number" value="4.7" step="any"></label>
+          <label><span>f<sub>sw</sub> (kHz)</span><input name="f" type="number" value="500" step="any"></label>
+          <label><span>I<sub>out</sub> (A)</span><input name="Io" type="number" value="3" step="any"></label>
+          <output></output>
+        </form>
+
+        <form class="calc" data-calc="dcr">
+          <h3>DCR · 동손</h3>
+          <p class="eq">R = ρ<sub>Cu</sub>(T) · N · MLT / A<sub>w</sub></p>
+          <label><span>선경 (mm)</span><input name="d" type="number" value="0.5" step="any"></label>
+          <label><span>N (턴)</span><input name="N" type="number" value="20" step="any"></label>
+          <label><span>평균 턴 길이 MLT (mm)</span><input name="mlt" type="number" value="25" step="any"></label>
+          <label><span>온도 (°C)</span><input name="T" type="number" value="100" step="any"></label>
+          <label><span>I<sub>rms</sub> (A)</span><input name="I" type="number" value="3" step="any"></label>
+          <output></output>
+        </form>
+
+        <form class="calc" data-calc="energy">
+          <h3>저장 에너지</h3>
+          <p class="eq">E = ½ · L · I²</p>
+          <label><span>L (µH)</span><input name="L" type="number" value="10" step="any"></label>
+          <label><span>I (A)</span><input name="I" type="number" value="5" step="any"></label>
+          <output></output>
+        </form>
+
+        <form class="calc" data-calc="srf">
+          <h3>자기공진주파수</h3>
+          <p class="eq">SRF = 1 / (2π √(L · C<sub>p</sub>))</p>
+          <label><span>L (µH)</span><input name="L" type="number" value="10" step="any"></label>
+          <label><span>기생 용량 C<sub>p</sub> (pF)</span><input name="C" type="number" value="5" step="any"></label>
+          <output></output>
+        </form>
+      </div>
+    </section>
+
+    <!-- 설계 검토 체크리스트 -->
+    <section id="review" class="band" aria-labelledby="review-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="review-title">설계 검토 체크리스트</h2>
+          <p>체크 상태는 이 브라우저에 저장됩니다. 새 모델을 시작할 때 초기화하세요.</p>
+        </div>
+        <div class="review">
+          <p class="review-progress"><span id="rv-count">0</span> / <span id="rv-total">0</span> 확인</p>
+          <div class="review-cols" id="review-list"></div>
+          <button type="button" class="btn ghost" id="rv-reset">체크 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 참고 표준 -->
+    <section id="refs" class="wrap" aria-labelledby="refs-title">
+      <div class="section-head">
+        <h2 id="refs-title">자주 보는 표준</h2>
+        <p>원문은 사내 표준 저장소가 연결되면 링크를 걸어 두세요.</p>
+      </div>
+      <dl class="refs">
+        <div><dt>AEC-Q200</dt><dd>차량용 수동 부품 스트레스 시험 기준. 전장용 인덕터 신뢰성 시험 항목의 기준.</dd></div>
+        <div><dt>IEC 62024-1</dt><dd>고주파 인덕티브 부품의 전기적 특성과 측정 방법.</dd></div>
+        <div><dt>IEC 62024-2</dt><dd>DC-DC 컨버터용 인덕터의 정격전류(포화·온도상승) 정의와 측정.</dd></div>
+        <div><dt>IEC 60317 시리즈</dt><dd>권선용 에나멜 동선 규격. 선경, 피막 등급, 내열 등급.</dd></div>
+        <div><dt>IEC 60404 시리즈</dt><dd>자성 재료의 분류와 자기 특성 측정 방법.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>저장소 주소는 <code>config/links.js</code>에서 관리합니다. 외부 서버로 전송되는 데이터는 없습니다.</p>
+  </footer>
+
+  <!-- 링크 추가 대화상자 -->
+  <dialog id="link-dialog" aria-labelledby="dlg-title">
+    <form method="dialog" id="link-form">
+      <h3 id="dlg-title">링크 연결</h3>
+      <label><span>이름</span><input name="name" required autocomplete="off"></label>
+      <label><span>주소</span><input name="url" type="text" placeholder="https://..." required autocomplete="off"></label>
+      <p class="dlg-note">이 브라우저에만 저장됩니다. 팀과 함께 쓰려면 설정 내보내기 후 <code>config/links.js</code>에 반영하세요.</p>
+      <div class="dlg-actions">
+        <button type="button" class="btn ghost" id="dlg-remove" hidden>연결 해제</button>
+        <button type="button" class="btn ghost" id="dlg-cancel">취소</button>
+        <button type="submit" class="btn">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config/links.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
