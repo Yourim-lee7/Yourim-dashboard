@@ -168,7 +168,7 @@
      config/links.js 가 기본값, 화면에서 바꾼 내용만 localStorage 에 덮어씀 */
   let local = load(LS_LINKS, {});
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }
-  function save() { localStorage.setItem(LS_LINKS, JSON.stringify(local)); }
+  function save() { try { localStorage.setItem(LS_LINKS, JSON.stringify(local)); } catch (_) {} }
 
   function linksFor(gid, base) {
     const o = local[gid] || {};
@@ -275,13 +275,22 @@
     });
     const s = linksFor("_shared", CFG.shared || []);
     merged.shared = s.slots.concat(s.extra).filter(Boolean);
-    const blob = new Blob([JSON.stringify(merged, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "inductor-hub-links.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const text = JSON.stringify(merged, null, 2);
+    try {
+      const blob = new Blob([text], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "inductor-hub-links.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (_) {}
+    navigator.clipboard && navigator.clipboard.writeText(text).then(
+      () => status("설정 JSON을 내려받고 클립보드에도 복사했습니다."),
+      () => status("설정 JSON을 내려받았습니다. 파일이 안 보이면 다운로드가 막힌 환경입니다.")
+    );
   });
+  const statusEl = document.getElementById("cfg-status");
+  function status(msg) { statusEl.textContent = msg; }
   document.getElementById("import").addEventListener("change", async (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -298,15 +307,24 @@
         local[gid].extra = Object.keys(s).filter((k) => +k >= n).map((k) => s[k]);
         Object.keys(s).forEach((k) => { if (+k >= n) delete s[k]; });
       });
-      save(); render();
+      save(); render(); status("설정을 가져왔습니다.");
     } catch {
-      alert("가져오지 못했습니다. 설정 내보내기로 받은 JSON 파일인지 확인하세요.");
+      status("가져오지 못했습니다. 설정 내보내기로 받은 JSON 파일인지 확인하세요.");
+      return void (e.target.value = "");
     }
     e.target.value = "";
   });
-  document.getElementById("reset").addEventListener("click", () => {
-    if (!confirm("화면에서 추가·수정한 링크를 지우고 config/links.js 기본값으로 돌아갑니다.")) return;
-    local = {}; save(); render();
+  const resetBtn = document.getElementById("reset");
+  let armed = null;
+  resetBtn.addEventListener("click", () => {
+    if (!armed) {
+      resetBtn.textContent = "한 번 더 누르면 지웁니다";
+      armed = setTimeout(() => { armed = null; resetBtn.textContent = "화면에서 추가한 링크 지우기"; }, 4000);
+      return;
+    }
+    clearTimeout(armed); armed = null;
+    resetBtn.textContent = "화면에서 추가한 링크 지우기";
+    local = {}; save(); render(); status("config/links.js 기본값으로 돌아갔습니다.");
   });
 
   render();
@@ -347,12 +365,12 @@
   const count = () => { document.getElementById("rv-count").textContent = list.querySelectorAll("input:checked").length; };
   list.addEventListener("change", (e) => {
     state[e.target.id] = e.target.checked;
-    localStorage.setItem(LS_REVIEW, JSON.stringify(state));
+    try { localStorage.setItem(LS_REVIEW, JSON.stringify(state)); } catch (_) {}
     count();
   });
   document.getElementById("rv-reset").addEventListener("click", () => {
     list.querySelectorAll("input").forEach((i) => (i.checked = false));
-    localStorage.removeItem(LS_REVIEW);
+    try { localStorage.removeItem(LS_REVIEW); } catch (_) {}
     for (const k in state) delete state[k];
     count();
   });

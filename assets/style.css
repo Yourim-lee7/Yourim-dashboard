@@ -226,3 +226,5 @@ dialog label { display: grid; gap: .3rem; font-size: .875rem; color: var(--ink-2
 .dlg-note { font-size: var(--s-1); color: var(--ink-2); }
 .dlg-actions { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
 #dlg-remove { margin-right: auto; color: var(--warn); }
+.cfg-status { margin-top: .75rem; color: var(--ok); font-size: .875rem; min-height: 1.4em; }
+:root { color-scheme: light; }
